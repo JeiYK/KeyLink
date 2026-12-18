@@ -7,6 +7,13 @@
 
 /最终设计稿/*
 !/最终设计稿/contracts/
+!/最终设计稿/docs/
+!/最终设计稿/assets/
+/最终设计稿/assets/*
+!/最终设计稿/assets/fig-02-architecture.png
+!/最终设计稿/assets/fig-02-runtime.png
+!/最终设计稿/assets/fig-03-target-switch.png
+!/最终设计稿/assets/fig-08-trust.png
 
 **/bin/
 **/obj/
