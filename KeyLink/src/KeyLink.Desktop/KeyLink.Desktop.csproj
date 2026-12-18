@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>KeyLink</AssemblyName>
+    <RootNamespace>KeyLink.Desktop</RootNamespace>
+    <Product>KeyLink</Product>
+    <ApplicationIcon>Assets/KeyLink.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="Assets/KeyLink.png" />
+    <InternalsVisibleTo Include="KeyLink.TechnicalChecks" />
+    <ProjectReference Include="../KeyLink.Network/KeyLink.Network.csproj" />
+    <ProjectReference Include="../KeyLink.Storage/KeyLink.Storage.csproj" />
+    <ProjectReference Include="../KeyLink.Topology/KeyLink.Topology.csproj" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.23" />
+  </ItemGroup>
+</Project>

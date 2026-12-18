@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../KeyLink.Core/KeyLink.Core.csproj" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.14" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.0" />
+    <EmbeddedResource Include="../../../最终设计稿/contracts/schema-v2.sql" LogicalName="KeyLink.Storage.schema-v2.sql" />
+  </ItemGroup>
+</Project>

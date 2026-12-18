@@ -1,0 +1,43 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Styles.Resources>
+    <StreamGeometry x:Key="WindowCloseGlyph">M6 6L18 18 M18 6L6 18</StreamGeometry>
+  </Styles.Resources>
+  <Style Selector="Button.window-control">
+    <Setter Property="Width" Value="42" />
+    <Setter Property="Height" Value="48" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource WindowControlInkBrush}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="{TemplateBinding Background}">
+          <Panel>
+            <Viewbox Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center">
+              <Canvas Width="24" Height="24">
+                <Path Data="{TemplateBinding Content}" Stroke="{TemplateBinding Foreground}"
+                      StrokeThickness="1.5" StrokeLineCap="Round" StrokeJoin="Round" />
+              </Canvas>
+            </Viewbox>
+            <Border BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"
+                    Margin="2" IsHitTestVisible="False" />
+          </Panel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="Button.window-control:pointerover">
+    <Setter Property="Background" Value="{DynamicResource WindowControlHoverBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource WindowControlHoverInkBrush}" />
+  </Style>
+  <Style Selector="Button.window-control.close">
+    <Setter Property="Content" Value="{StaticResource WindowCloseGlyph}" />
+  </Style>
+  <Style Selector="Button.window-control.close:pointerover">
+    <Setter Property="Background" Value="{DynamicResource WindowControlDangerBrush}" />
+    <Setter Property="Foreground" Value="White" />
+  </Style>
+  <Style Selector="Button.window-control:focus-visible">
+    <Setter Property="BorderBrush" Value="{DynamicResource WindowControlFocusBrush}" />
+  </Style>
+</Styles>

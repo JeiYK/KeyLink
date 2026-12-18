@@ -1,0 +1,1551 @@
+
+
+syntax = "proto3";
+
+package keylink.protocol.v2;
+
+option csharp_namespace = "KeyLink.Protocol.V2";
+
+
+
+
+
+enum MessageType {
+  MESSAGE_TYPE_UNSPECIFIED = 0;
+  reserved 50 to 52;
+  MSG_GROUP_CONFIG_PROPOSE = 130;
+  MSG_GROUP_CONFIG_VOTE = 131;
+  MSG_GROUP_CONFIG_COMMIT = 132;
+  MSG_GROUP_CONFIG_QUERY = 133;
+  MSG_GROUP_CONFIG_RESULT = 134;
+  MSG_LEASE_PROBE = 135;
+  MSG_LEASE_PROOF = 136;
+
+  MSG_PING = 10;
+  MSG_PONG = 11;
+  MSG_ERROR_RESPONSE = 12;
+
+  MSG_DEVICE_HELLO = 20;
+  MSG_HELLO_ACK = 21;
+  MSG_AUTH_REQUEST = 22;
+  MSG_AUTH_RESPONSE = 23;
+
+  MSG_PAIR_REQUEST = 30;
+  MSG_PAIR_RESPONSE = 31;
+  MSG_PAIR_CONFIRM = 32;
+  MSG_PAIR_COMPLETE = 33;
+  MSG_PAIR_CANCEL = 34;
+  MSG_TRUST_REVOKED = 35;
+
+  MSG_DISCOVERY_BEACON = 40;
+
+
+
+  MSG_STATE_SNAPSHOT_REQUEST = 53;
+  MSG_STATE_SNAPSHOT = 54;
+  MSG_TOPOLOGY_UPDATE_REQUEST = 55;
+  MSG_TOPOLOGY_UPDATE_RESULT = 56;
+  MSG_DISPLAY_REPORT = 57;
+  MSG_NODE_STATUS_UPDATE = 58;
+  MSG_DEVICE_HEARTBEAT = 59;
+  MSG_CONTROL_MODE_UPDATE = 60;
+  MSG_SET_CONTROL_MODE_REQUEST = 61;
+
+  MSG_SOURCE_REQUEST = 70;
+  MSG_SOURCE_GRANTED = 71;
+  MSG_SOURCE_DENIED = 72;
+  MSG_SOURCE_RELEASE = 73;
+  MSG_TARGET_SWITCH_REQUEST = 74;
+  MSG_TARGET_SWITCH_RESULT = 75;
+  MSG_SESSION_GRANT = 76;
+  MSG_SESSION_ACCEPTED = 77;
+  MSG_SESSION_REVOKE = 78;
+  MSG_SESSION_REVOKED = 79;
+  MSG_SESSION_KEEPALIVE = 80;
+  MSG_SESSION_END = 81;
+  MSG_RELEASE_ALL = 82;
+  MSG_RELEASE_ALL_ACK = 83;
+  MSG_INPUT_RESYNC_REQUEST = 84;
+  MSG_INPUT_RESYNC_RESPONSE = 85;
+
+  MSG_INPUT_BATCH = 90;
+  MSG_INPUT_ACK = 91;
+  MSG_INPUT_NACK = 92;
+
+  MSG_CLIPBOARD_UPDATE = 100;
+  MSG_CLIPBOARD_ACK = 101;
+  MSG_FILE_LIST_OFFER_ENTRY = 102;
+
+  MSG_TRANSFER_OFFER = 110;
+  MSG_TRANSFER_ACCEPT = 111;
+  MSG_TRANSFER_REJECT = 112;
+  MSG_TRANSFER_RESUME_QUERY = 113;
+  MSG_TRANSFER_RESUME_STATE = 114;
+  MSG_TRANSFER_CHUNK = 115;
+  MSG_TRANSFER_ACK = 116;
+  MSG_TRANSFER_PAUSE = 117;
+  MSG_TRANSFER_RESUME = 118;
+  MSG_TRANSFER_CANCEL = 119;
+  MSG_TRANSFER_CANCEL_ACK = 120;
+  MSG_FILE_COMPLETE = 121;
+  MSG_FILE_VERIFIED = 122;
+  MSG_TRANSFER_COMPLETE = 123;
+  MSG_TRANSFER_RESULT = 124;
+  MSG_TRANSFER_ERROR = 125;
+}
+
+enum ErrorCode {
+  ERROR_CODE_UNSPECIFIED = 0;
+
+  PROTOCOL_UNSUPPORTED = 1001;
+  AUTH_FAILED = 1002;
+  PAIRING_REQUIRED = 1003;
+  PEER_REVOKED = 1004;
+  RATE_LIMITED = 1005;
+  PAYLOAD_TOO_LARGE = 1006;
+  MESSAGE_INVALID = 1007;
+
+  PAIRING_REJECTED = 2001;
+  PAIRING_TIMEOUT = 2002;
+  PAIRING_SAS_MISMATCH = 2003;
+  CERT_FINGERPRINT_MISMATCH = 2004;
+
+  SESSION_NOT_FOUND = 3001;
+  SESSION_EXPIRED = 3002;
+  SOURCE_NOT_GRANTED = 3003;
+  TARGET_LOCKED = 3004;
+  TARGET_BUSY = 3005;
+  TARGET_UNAVAILABLE = 3006;
+  INPUT_SEQUENCE_GAP = 3007;
+  INVALID_INPUT_EVENT = 3008;
+  TARGET_PERMISSION_DENIED = 3009;
+  SOURCE_LOCKED = 3010;
+
+  CLIPBOARD_TOO_LARGE = 4001;
+  CLIPBOARD_UNSUPPORTED_TYPE = 4002;
+  CLIPBOARD_HASH_MISMATCH = 4003;
+  CLIPBOARD_REJECTED = 4004;
+
+  TRANSFER_REJECTED = 5001;
+  TRANSFER_INSUFFICIENT_SPACE = 5002;
+  TRANSFER_PATH_UNSAFE = 5003;
+  TRANSFER_HASH_MISMATCH = 5004;
+  TRANSFER_NOT_FOUND = 5005;
+  TRANSFER_CANCELLED = 5006;
+  TRANSFER_LIMIT_EXCEEDED = 5007;
+  TRANSFER_IO_ERROR = 5008;
+
+  INTERNAL_ERROR = 6001;
+  SHUTTING_DOWN = 6002;
+  PERMISSION_DENIED = 6003;
+  INVALID_STATE = 6004;
+}
+
+enum Platform {
+  PLATFORM_UNSPECIFIED = 0;
+  PLATFORM_WINDOWS = 1;
+  PLATFORM_MACOS = 2;
+  PLATFORM_LINUX = 3;  
+}
+
+enum ConnectionKind {
+  CONNECTION_KIND_UNSPECIFIED = 0;
+  CONNECTION_KIND_INTERACTIVE = 1;
+  CONNECTION_KIND_BULK = 2;
+}
+
+enum Channel {
+  CHANNEL_UNSPECIFIED = 0;
+  CHANNEL_CONTROL = 1;
+  CHANNEL_INPUT = 2;
+  CHANNEL_CLIPBOARD = 3;
+  CHANNEL_TRANSFER = 4;
+}
+
+enum NodeOnlineState {
+  NODE_STATE_UNSPECIFIED = 0;
+  NODE_STATE_ONLINE = 1;
+  NODE_STATE_DEGRADED = 2;
+  NODE_STATE_SCREEN_LOCKED = 3;
+  NODE_STATE_SUSPENDED = 4;
+  NODE_STATE_SHUTTING_DOWN = 5;
+}
+
+enum SourceMode {
+  SOURCE_MODE_UNSPECIFIED = 0;
+  SOURCE_MODE_AUTO = 1;
+  SOURCE_MODE_PRIORITY = 2;
+}
+
+enum SourceRequestReason {
+  SOURCE_REQUEST_UNSPECIFIED = 0;
+  SOURCE_REQUEST_PHYSICAL_INPUT = 1;
+  SOURCE_REQUEST_LOCAL_PREEMPT = 2;
+  SOURCE_REQUEST_HOTKEY = 3;
+  SOURCE_REQUEST_MANUAL = 4;
+  SOURCE_REQUEST_RENEW = 5;  
+}
+
+enum SourceDenyReason {
+  SOURCE_DENY_UNSPECIFIED = 0;
+  SOURCE_DENY_CURRENT_SOURCE_ACTIVE = 1;
+  SOURCE_DENY_MIN_HOLD = 2;
+  SOURCE_DENY_CONFLICT_LOST = 3;
+  SOURCE_DENY_SOURCE_LOCKED = 4;
+  SOURCE_DENY_STALE_TERM = 5;
+  SOURCE_DENY_UNSUPPORTED_SPLIT_SOURCE = 6;  
+  SOURCE_DENY_TARGET_REJECTED = 7;
+  SOURCE_DENY_NOT_ELIGIBLE = 8;
+  SOURCE_DENY_STALE_REQUEST = 9;  
+}
+
+enum SourceReleaseReason {
+  SOURCE_RELEASE_UNSPECIFIED = 0;
+  SOURCE_RELEASE_PREEMPTED = 1;
+  SOURCE_RELEASE_LEASE_EXPIRED = 2;
+  reserved 3;
+  reserved "SOURCE_RELEASE_EMERGENCY_STOP";
+  SOURCE_RELEASE_COORDINATOR_CHANGE = 4;
+  SOURCE_RELEASE_TRUST_REVOKED = 5;
+  SOURCE_RELEASE_USER_RELEASE = 6;
+}
+
+enum SessionState {
+  SESSION_STATE_UNSPECIFIED = 0;
+  SESSION_STATE_IDLE = 1;
+  SESSION_STATE_REQUESTING = 2;
+  SESSION_STATE_ACTIVE = 3;
+  SESSION_STATE_SWITCHING_TARGET = 4;
+  SESSION_STATE_RECOVERING = 5;
+  SESSION_STATE_CLOSED = 6;
+  SESSION_STATE_ERROR = 7;
+}
+
+enum SessionEndReason {
+  SESSION_END_UNSPECIFIED = 0;
+  SESSION_END_TARGET_SWITCH = 1;
+  SESSION_END_SOURCE_PREEMPTED = 2;
+  SESSION_END_LEASE_EXPIRED = 3;
+  SESSION_END_SESSION_EXPIRED = 4;
+  SESSION_END_LOCAL_PREEMPT = 5;
+  SESSION_END_TARGET_OFFLINE = 6;
+  reserved 7;
+  reserved "SESSION_END_EMERGENCY_STOP";
+  SESSION_END_COORDINATOR_CHANGE = 8;
+  SESSION_END_TRUST_REVOKED = 9;
+  SESSION_END_LOCAL_LOCK = 10;
+  SESSION_END_LOCAL_SUSPEND = 11;
+  SESSION_END_APP_EXIT = 12;
+  SESSION_END_MAPPING_CHANGED = 13;
+  SESSION_END_RESYNC_FAILED = 14;
+  SESSION_END_RESYNC_TIMEOUT = 15;
+  SESSION_END_TARGET_PERMISSION_DENIED = 16;
+  SESSION_END_SHUTDOWN = 17;
+  SESSION_END_SWITCH_TIMEOUT = 18;
+  SESSION_END_PEER_OFFLINE = 19;
+  SESSION_END_INTERNAL_ERROR = 20;
+  SESSION_END_RETURN_LOCAL = 21;
+}
+
+enum EntryMode {
+  ENTRY_MODE_UNSPECIFIED = 0;
+  ENTRY_MODE_CURRENT = 1;   
+  ENTRY_MODE_EXPLICIT = 2;  
+}
+
+enum SwitchReason {
+  SWITCH_REASON_UNSPECIFIED = 0;
+  SWITCH_REASON_CROSS_SCREEN = 1;
+  SWITCH_REASON_HOTKEY_PREV = 2;
+  SWITCH_REASON_HOTKEY_NEXT = 3;
+  SWITCH_REASON_HOTKEY_SLOT = 4;
+  SWITCH_REASON_UI_SELECT = 5;
+  SWITCH_REASON_RETURN_LOCAL = 6;
+  SWITCH_REASON_RECOVERY = 7;
+}
+
+enum SessionGrantReason {
+  SESSION_GRANT_REASON_UNSPECIFIED = 0;
+  SESSION_GRANT_SOURCE_ACQUIRED = 1;
+  SESSION_GRANT_TARGET_SWITCH = 2;
+  SESSION_GRANT_RECOVERY = 3;
+}
+
+enum EndpointRole {
+  ENDPOINT_ROLE_UNSPECIFIED = 0;
+  ENDPOINT_ROLE_SOURCE = 1;
+  ENDPOINT_ROLE_TARGET = 2;
+  ENDPOINT_ROLE_COORDINATOR = 3;
+}
+
+enum ReleaseAllReason {
+  RELEASE_REASON_UNSPECIFIED = 0;
+  RELEASE_REASON_TARGET_SWITCH = 1;
+  reserved 2;
+  reserved "RELEASE_REASON_EMERGENCY_STOP";
+  RELEASE_REASON_MAPPING_CHANGED = 3;
+  RELEASE_REASON_SOURCE_RESET = 4;
+  RELEASE_REASON_TARGET_PREEMPT = 5;
+  RELEASE_REASON_COORDINATOR_CHANGE = 6;
+  RELEASE_REASON_PERMISSION_CHANGED = 7;
+  RELEASE_REASON_USER_REQUEST = 8;
+  RELEASE_REASON_SESSION_END = 9;
+}
+
+
+
+
+
+enum ResignReason {
+  RESIGN_REASON_UNSPECIFIED = 0;
+  RESIGN_REASON_SHUTDOWN = 1;
+  RESIGN_REASON_HIGHER_TERM = 2;
+  RESIGN_REASON_USER_REQUEST = 3;
+  RESIGN_REASON_INTERNAL_ERROR = 4;
+}
+
+enum PairRejectReason {
+  PAIR_REJECT_UNSPECIFIED = 0;
+  PAIR_REJECT_USER_REJECTED = 1;
+  PAIR_REJECT_DISABLED = 2;
+  PAIR_REJECT_BUSY = 3;
+  PAIR_REJECT_VERSION_UNSUPPORTED = 4;
+  PAIR_REJECT_RATE_LIMITED = 5;
+}
+
+enum PairCancelReason {
+  PAIR_CANCEL_UNSPECIFIED = 0;
+  PAIR_CANCEL_USER_CANCELLED = 1;
+  PAIR_CANCEL_REJECTED = 2;
+  PAIR_CANCEL_TIMEOUT = 3;
+  PAIR_CANCEL_SAS_MISMATCH = 4;
+  PAIR_CANCEL_CERT_FINGERPRINT_MISMATCH = 5;
+  PAIR_CANCEL_TRUST_WRITE_FAILED = 6;
+  PAIR_CANCEL_PROTOCOL_ERROR = 7;
+  PAIR_CANCEL_CONNECTION_LOST = 8;
+}
+
+enum TrustRevokeReason {
+  TRUST_REVOKE_UNSPECIFIED = 0;
+  TRUST_REVOKE_USER_REVOKED = 1;
+  TRUST_REVOKE_KEY_CHANGED = 2;
+  TRUST_REVOKE_DEVICE_RESET = 3;
+  TRUST_REVOKE_POLICY = 4;
+}
+
+enum MouseButton {
+  MOUSE_BUTTON_UNSPECIFIED = 0;
+  MOUSE_BUTTON_LEFT = 1;
+  MOUSE_BUTTON_RIGHT = 2;
+  MOUSE_BUTTON_MIDDLE = 3;
+  MOUSE_BUTTON_BACK = 4;     
+  MOUSE_BUTTON_FORWARD = 5;  
+}
+
+enum BatchFlushReason {
+  FLUSH_REASON_UNSPECIFIED = 0;
+  FLUSH_REASON_KEY = 1;
+  FLUSH_REASON_MOUSE_BUTTON = 2;
+  FLUSH_REASON_WHEEL = 3;
+  FLUSH_REASON_TIMER = 4;
+  FLUSH_REASON_BATCH_LIMIT = 5;
+  FLUSH_REASON_STATE_SYNC = 6;
+}
+
+enum ClipboardContentType {
+  CLIPBOARD_CONTENT_UNSPECIFIED = 0;
+  CLIPBOARD_CONTENT_TEXT = 1;
+  CLIPBOARD_CONTENT_IMAGE = 2;
+  CLIPBOARD_CONTENT_FILE_LIST = 3;
+}
+
+enum ClipboardApplyResult {
+  CLIPBOARD_APPLY_UNSPECIFIED = 0;
+  CLIPBOARD_APPLY_APPLIED = 1;
+  CLIPBOARD_APPLY_DUPLICATE = 2;
+  CLIPBOARD_APPLY_REJECTED = 3;
+}
+
+enum TransferTaskStatus {
+  TRANSFER_STATUS_UNSPECIFIED = 0;
+  TRANSFER_STATUS_PENDING = 1;
+  TRANSFER_STATUS_WAITING_APPROVAL = 2;
+  TRANSFER_STATUS_PREPARING = 3;
+  TRANSFER_STATUS_TRANSFERRING = 4;
+  TRANSFER_STATUS_PAUSED = 5;
+  TRANSFER_STATUS_INTERRUPTED = 6;
+  TRANSFER_STATUS_VERIFYING = 7;
+  TRANSFER_STATUS_COMPLETED = 8;
+  TRANSFER_STATUS_FAILED = 9;
+  TRANSFER_STATUS_CANCELLED = 10;
+}
+
+enum TransferFileStatus {
+  TRANSFER_FILE_STATUS_UNSPECIFIED = 0;
+  TRANSFER_FILE_STATUS_PENDING = 1;
+  TRANSFER_FILE_STATUS_TRANSFERRING = 2;
+  TRANSFER_FILE_STATUS_PAUSED = 3;
+  TRANSFER_FILE_STATUS_INTERRUPTED = 4;
+  TRANSFER_FILE_STATUS_VERIFYING = 5;
+  TRANSFER_FILE_STATUS_COMPLETED = 6;
+  TRANSFER_FILE_STATUS_FAILED = 7;
+  TRANSFER_FILE_STATUS_CANCELLED = 8;
+}
+
+enum TransferResumeTrigger {
+  TRANSFER_RESUME_UNSPECIFIED = 0;
+  TRANSFER_RESUME_SENDER = 1;
+  TRANSFER_RESUME_RECEIVER = 2;
+  TRANSFER_RESUME_QUEUE_START = 3;
+  TRANSFER_RESUME_CONNECTION_RESTORED = 4;
+  TRANSFER_RESUME_USER_RETRY = 5;
+}
+
+enum TransferPauseReason {
+  TRANSFER_PAUSE_UNSPECIFIED = 0;
+  TRANSFER_PAUSE_USER = 1;
+  TRANSFER_PAUSE_SYSTEM = 2;
+}
+
+enum TransferCancelReason {
+  TRANSFER_CANCEL_UNSPECIFIED = 0;
+  TRANSFER_CANCEL_USER = 1;
+  TRANSFER_CANCEL_SHUTDOWN = 2;
+  TRANSFER_CANCEL_TIMEOUT = 3;
+  TRANSFER_CANCEL_POLICY = 4;
+}
+
+enum TransferChunkStatus {
+  TRANSFER_CHUNK_UNSPECIFIED = 0;
+  TRANSFER_CHUNK_ACCEPTED = 1;
+  TRANSFER_CHUNK_DUPLICATE = 2;
+  TRANSFER_CHUNK_REJECTED = 3;
+}
+
+
+
+
+message ErrorInfo {
+  ErrorCode code = 1;
+  bool retryable = 2;
+  uint32 retry_after_ms = 3;
+  string user_action_key = 4;  
+  string detail = 5;           
+}
+
+message ErrorResponse {
+  ErrorInfo error = 1;
+  uint64 ref_seq = 2;                    
+  MessageType related_message_type = 3;  
+}
+
+message Ping {
+  uint64 ping_id = 1;
+  uint64 sent_at_unix_ms = 2;
+  uint64 nonce = 3;
+}
+
+message Pong {
+  uint64 ping_id = 1;
+  uint64 echo_sent_at_unix_ms = 2;
+  uint64 responder_time_unix_ms = 3;
+  uint64 nonce = 4;
+}
+
+
+
+message DeviceHello {
+  bytes connection_id = 1;          
+  bytes device_id = 2;              
+  string device_name = 3;           
+  Platform platform = 4;
+  string os_version = 5;
+  string app_version = 6;
+  uint32 protocol_major = 7;
+  uint32 protocol_minor = 8;
+  bytes cert_fingerprint = 9;       
+  bytes nonce = 10;                 
+  ConnectionKind connection_kind = 11;
+  repeated string capabilities = 12;
+  uint64 sent_at_unix_ms = 13;
+  bytes pairing_nonce_commitment = 14;
+}
+
+message HelloAck {
+  bytes connection_id = 1;          
+  bytes device_id = 2;
+  string device_name = 3;
+  Platform platform = 4;
+  string os_version = 5;
+  string app_version = 6;
+  uint32 protocol_major = 7;
+  uint32 protocol_minor = 8;
+  bytes cert_fingerprint = 9;
+  bytes nonce = 10;                 
+  ConnectionKind connection_kind = 11;
+  repeated string capabilities = 12;
+  uint64 sent_at_unix_ms = 13;
+  bytes pairing_nonce_commitment = 14;
+}
+
+message AuthRequest {
+  bytes connection_id = 1;
+  bytes device_id = 2;
+  bytes cert_fingerprint = 3;
+  bytes initiator_nonce = 4;        
+  bytes responder_nonce = 5;        
+  ConnectionKind connection_kind = 6;
+  bytes signature = 7;              
+  uint64 sent_at_unix_ms = 8;
+}
+
+message AuthResponse {
+  bytes connection_id = 1;
+  bytes device_id = 2;
+  bytes cert_fingerprint = 3;
+  bytes initiator_nonce = 4;
+  bytes responder_nonce = 5;
+  ConnectionKind connection_kind = 6;
+  bytes signature = 7;
+  uint64 sent_at_unix_ms = 8;
+}
+
+message PairRequest {
+  bytes pairing_id = 1;                    
+  bytes requester_device_id = 2;
+  string requester_device_name = 3;
+  Platform requester_platform = 4;
+  string requester_app_version = 5;
+  bytes requester_cert_fingerprint = 6;
+  bytes requester_nonce = 7;               
+  uint32 sas_ttl_s = 8;                    
+  uint64 sent_at_unix_ms = 9;
+}
+
+message PairResponse {
+  bytes pairing_id = 1;
+  bytes responder_device_id = 2;
+  bytes responder_cert_fingerprint = 3;
+  bytes responder_nonce = 4;
+  bool accepted = 5;
+  PairRejectReason reject_reason = 6;
+  string detail = 7;
+  uint64 expires_at_unix_ms = 8;           
+  uint64 sent_at_unix_ms = 9;
+}
+
+message PairConfirm {
+  bytes pairing_id = 1;
+  bytes device_id = 2;
+  uint32 sas = 3;                          
+  bytes signature = 4;                     
+  bytes transcript_sha256 = 5;             
+  uint64 confirmed_at_unix_ms = 6;
+}
+
+message PairComplete {
+  bytes pairing_id = 1;
+  bytes device_id = 2;
+  bytes peer_device_id = 3;
+  uint32 sas = 4;
+  bytes local_cert_fingerprint = 5;
+  bytes peer_cert_fingerprint = 6;
+  bytes transcript_sha256 = 7;             
+  uint64 completed_at_unix_ms = 8;
+}
+
+message PairCancel {
+  bytes pairing_id = 1;
+  bytes device_id = 2;
+  PairCancelReason reason = 3;
+  ErrorCode error_code = 4;
+  string detail = 5;
+  uint64 cancelled_at_unix_ms = 6;
+}
+
+message TrustRevoked {
+  bytes sender_device_id = 1;
+  bytes revoked_peer_device_id = 2;
+  TrustRevokeReason reason = 3;
+  uint64 revoked_at_unix_ms = 4;
+  bool acknowledged = 5;
+}
+
+
+
+message DiscoveryBeacon {
+  uint32 discovery_version = 1;    
+  bytes device_id = 2;
+  string device_name = 3;          
+  Platform platform = 4;
+  string os_version = 5;
+  string app_version = 6;
+  uint32 service_port = 7;         
+  uint32 protocol_major = 8;       
+  uint32 protocol_minor = 9;       
+  repeated string capabilities = 10;
+  uint64 sent_at_unix_ms = 11;
+  uint32 ttl_s = 12;               
+  bool pairing_open = 13;          
+  bytes instance_nonce = 14;       
+}
+
+
+
+
+
+
+
+message StateSnapshotRequest {
+  bytes request_id = 1;
+  bytes requester_device_id = 2;
+  uint64 term = 3;
+  uint64 known_topology_revision = 4;
+  uint64 known_control_mode_revision = 5;
+  uint64 sent_at_unix_ms = 6;
+}
+
+message TopologySettings {
+  uint32 gap = 1;              
+  bool allow_horizontal = 2;   
+  bool allow_vertical = 3;     
+  uint32 edge_trigger = 4;     
+  uint32 edge_debounce = 5;    
+  uint32 dead_zone = 6;        
+  uint32 hysteresis = 7;       
+  uint32 cooldown = 8;         
+}
+
+message DevicePlacement {
+  bytes device_id = 1;
+  double x = 2;                
+  double y = 3;
+}
+
+message TopologyLayout {
+  uint64 revision = 1;
+  bytes hash = 2;              
+  bytes updated_by = 3;
+  uint64 updated_at_unix_ms = 4;
+  TopologySettings settings = 5;
+  repeated DevicePlacement placements = 6;
+}
+
+message DeviceDisplay {
+  bytes device_id = 1;
+  string display_id = 2;       
+  string name = 3;
+  uint32 width_px = 4;
+  uint32 height_px = 5;
+  double scale = 6;            
+  uint32 rotation = 7;         
+  double os_x = 8;             
+  double os_y = 9;
+  bool is_primary = 10;
+}
+
+message TargetEpochState {
+  bytes device_id = 1;
+  uint64 last_target_epoch = 2;  
+}
+
+message SessionSummary {
+  bytes session_id = 1;
+  bytes input_source_device_id = 2;
+  bytes active_target_device_id = 3;
+  uint64 target_epoch = 4;
+  uint64 session_epoch = 5;
+  uint64 last_sequence = 6;
+  SessionState state = 7;
+  uint64 coordinator_term = 8;
+}
+
+message NodeStatusUpdate {
+  bytes device_id = 1;
+  NodeOnlineState state = 2;
+  bool input_capture_available = 3;
+  bool input_injection_available = 4;
+  bool clipboard_enabled = 5;
+  bool transfer_enabled = 6;
+  bool screen_locked = 7;
+  bool can_be_target = 8;
+  bool can_be_source = 9;
+  repeated bytes trusted_peer_ids = 10;  
+  reserved 11;
+  reserved "local_emergency_stop";
+  uint64 status_seq = 12;
+  uint64 sent_at_unix_ms = 13;
+  optional uint32 clipboard_type_mask = 14; // Bit 0 text, bit 1 PNG, bit 2 file list.
+}
+
+message ControlModeUpdate {
+  reserved 12, 13;
+  uint64 term = 1;
+  uint64 revision = 2;                 
+  bytes coordinator_id = 3;
+  bool target_locked = 4;
+  bool source_locked = 5;
+  reserved 6;
+  reserved "emergency_stop";
+  SourceMode source_mode = 7;          
+  bytes updated_by = 8;                
+  uint64 updated_at_unix_ms = 9;
+  bytes locked_target_device_id = 10;  
+  bytes locked_source_device_id = 11;  
+
+}
+
+message SetControlModeRequest {
+  reserved 9, 10;
+  bytes request_id = 1;
+  bytes requested_by = 2;
+  uint64 term = 3;
+  optional bool target_locked = 4;
+  optional bool source_locked = 5;
+  reserved 6;
+  reserved "emergency_stop";
+  optional SourceMode source_mode = 7;
+  uint64 sent_at_unix_ms = 8;
+
+}
+
+message StateSnapshot {
+  bytes snapshot_device_id = 1;        
+  uint64 term = 2;
+  uint64 snapshot_seq = 3;
+  TopologyLayout topology = 4;
+  repeated DeviceDisplay displays = 5; 
+  ControlModeUpdate control_mode = 6;
+  NodeStatusUpdate local_status = 7;
+  bytes source_device_id = 8;
+  bytes active_target_device_id = 9;
+  bytes source_lease_id = 10;
+  uint64 source_lease_expires_at_unix_ms = 11;
+  repeated TargetEpochState target_epochs = 12;
+  repeated SessionSummary sessions = 13;
+  uint64 sent_at_unix_ms = 14;
+}
+
+message TopologyUpdateRequest {
+  bytes request_id = 1;
+  bytes requested_by = 2;
+  uint64 base_revision = 3;   
+  TopologyLayout layout = 4;  
+  uint64 term = 5;
+  uint64 sent_at_unix_ms = 6;
+}
+
+message TopologyUpdateResult {
+  bytes request_id = 1;
+  bytes requested_by = 2;
+  bool accepted = 3;
+  bool conflict = 4;
+  uint64 base_revision = 5;
+  uint64 revision = 6;
+  bytes hash = 7;
+  TopologyLayout layout = 8;  
+  uint64 term = 9;
+  bool broadcast = 10;        
+  ErrorInfo error = 11;
+  bytes coordinator_id = 12;
+  uint64 issued_at_unix_ms = 13;
+}
+
+message DisplayReport {
+  bytes device_id = 1;
+  repeated DeviceDisplay displays = 2;
+  uint64 base_topology_revision = 3;
+  bytes display_set_hash = 4;  
+  uint64 sent_at_unix_ms = 5;
+  // Missing on legacy clients, which only reported displays when input was ready.
+  optional bool input_ready = 6;
+}
+
+message DeviceHeartbeat {
+  bytes device_id = 1;
+  uint64 heartbeat_seq = 2;
+  uint64 sent_at_unix_ms = 3;
+  bytes coordinator_id = 4;              
+  uint64 coordinator_term = 5;
+  uint64 lease_expire_at_unix_ms = 6;    
+  NodeOnlineState state = 7;
+  uint64 topology_revision_seen = 8;
+}
+
+
+
+
+message HidKeyId {
+  uint32 usage_page = 1;
+  uint32 usage_id = 2;
+}
+
+message SourceRequest {
+  bytes request_id = 1;
+  bytes device_id = 2;
+  uint64 activity_seq = 3;                 
+  SourceRequestReason reason = 4;
+  uint32 priority = 5;                     
+  uint64 local_input_at_unix_ms = 6;       
+  bytes known_lease_id = 7;
+  uint64 known_lease_expires_at_unix_ms = 8;
+  bytes keyboard_source_device_id = 9;     
+  bytes mouse_source_device_id = 10;       
+  uint64 term = 11;
+  repeated HidKeyId pressed_keys = 12;     
+  repeated MouseButton pressed_buttons = 13;
+  uint64 sent_at_unix_ms = 14;
+}
+
+message SourceGranted {
+  bytes request_id = 1;
+  bytes lease_id = 2;                      
+  uint64 term = 3;                         
+  bytes source_device_id = 4;
+  uint64 expires_at_unix_ms = 5;
+  uint32 lease_ttl_ms = 6;                 
+  uint32 keepalive_interval_ms = 7;        
+  uint32 conflict_window_ms = 8;           
+  uint32 min_hold_ms = 9;                  
+  uint32 session_expiry_grace_ms = 10;     
+  bytes active_target_device_id = 11;
+  bytes session_id = 12;                   
+  uint64 target_epoch = 13;
+  bool local_only = 14;                    
+  bool renewal = 15;                       
+  bytes keyboard_source_device_id = 16;
+  bytes mouse_source_device_id = 17;
+  uint64 issued_at_unix_ms = 18;
+  bytes coordinator_id = 19;
+}
+
+message SourceDenied {
+  bytes request_id = 1;
+  bytes device_id = 2;
+  uint64 term = 3;
+  ErrorInfo error = 4;                     
+  SourceDenyReason reason = 5;
+  bytes current_source_device_id = 6;
+  bytes current_lease_id = 7;
+  uint64 current_lease_expires_at_unix_ms = 8;
+  uint32 retry_after_ms = 9;
+  bytes active_target_device_id = 10;
+  uint64 activity_seq = 11;
+  uint64 denied_at_unix_ms = 12;
+}
+
+message SourceRelease {
+  bytes source_device_id = 1;
+  bytes lease_id = 2;
+  uint64 term = 3;
+  SourceReleaseReason reason = 4;
+  uint64 effective_at_unix_ms = 5;
+  bool end_sessions = 6;                   
+  bytes coordinator_id = 7;
+  bytes issued_by_device_id = 8;
+}
+
+message TargetSwitchRequest {
+  bytes request_id = 1;
+  bytes source_device_id = 2;
+  bytes target_device_id = 3;              
+  bytes current_session_id = 4;
+  uint64 target_epoch = 5;
+  bytes lease_id = 6;
+  uint64 term = 7;
+  SwitchReason reason = 8;
+  EntryMode entry_mode = 9;
+  string entry_display_id = 10;            
+  double entry_x = 11;
+  double entry_y = 12;
+  repeated HidKeyId pressed_keys = 13;     
+  repeated MouseButton pressed_buttons = 14;
+  uint64 requested_at_unix_ms = 15;
+}
+
+message TargetSwitchResult {
+  bytes request_id = 1;
+  bytes source_device_id = 2;
+  bool accepted = 3;
+  bytes target_device_id = 4;
+  bool local_only = 5;                     
+  bool unchanged = 6;                      
+  bytes session_id = 7;                    
+  uint64 target_epoch = 8;
+  bytes lease_id = 9;
+  uint64 term = 10;
+  EntryMode entry_mode = 11;
+  string entry_display_id = 12;
+  double entry_x = 13;
+  double entry_y = 14;
+  uint64 first_sequence = 15;              
+  ErrorInfo error = 16;                    
+  bytes current_active_target_device_id = 17;
+  bytes current_session_id = 18;
+  uint64 current_target_epoch = 19;
+  uint64 switched_at_unix_ms = 20;
+  bytes coordinator_id = 21;
+}
+
+message SessionGrant {
+  bytes session_id = 1;                    
+  bytes input_source_device_id = 2;
+  bytes active_target_device_id = 3;
+  uint64 target_epoch = 4;                 
+  uint64 session_epoch = 5;                
+  uint64 coordinator_term = 6;
+  bytes lease_id = 7;
+  uint64 lease_expires_at_unix_ms = 8;     
+  uint32 session_ttl_ms = 9;               
+  uint32 keepalive_interval_ms = 10;       
+  EntryMode entry_mode = 11;
+  string entry_display_id = 12;
+  double entry_x = 13;
+  double entry_y = 14;
+  bool warp_cursor = 15;
+  uint64 first_sequence = 16;              
+  repeated HidKeyId initial_pressed_keys = 17;
+  repeated MouseButton initial_pressed_buttons = 18;
+  SessionGrantReason reason = 19;
+  bytes keyboard_source_device_id = 20;
+  bytes mouse_source_device_id = 21;
+  uint64 issued_at_unix_ms = 22;
+  bytes request_id = 23;                   
+  bytes coordinator_id = 24;
+}
+
+message SessionAccepted {
+  bytes session_id = 1;
+  uint64 target_epoch = 2;
+  bool accepted = 3;
+  ErrorCode reason = 4;                    
+  string detail = 5;
+  uint64 first_sequence = 6;               
+  bytes target_device_id = 7;
+  uint64 coordinator_term = 8;
+  uint64 accepted_at_unix_ms = 9;
+}
+
+message SessionRevoke {
+  bytes session_id = 1;
+  uint64 target_epoch = 2;
+  bytes input_source_device_id = 3;
+  bytes active_target_device_id = 4;
+  uint64 coordinator_term = 5;
+  SessionEndReason reason = 6;
+  bool release_all = 7;                    
+  uint64 issued_at_unix_ms = 8;
+  bytes coordinator_id = 9;
+}
+
+message SessionRevoked {
+  bytes session_id = 1;
+  uint64 target_epoch = 2;
+  bytes sender_device_id = 3;
+  EndpointRole role = 4;
+  bool applied = 5;
+  uint32 released_key_count = 6;
+  uint32 released_mouse_button_count = 7;
+  uint64 completed_at_unix_ms = 8;
+  uint64 coordinator_term = 9;
+  SessionEndReason reason = 10;
+}
+
+message SessionKeepalive {
+  bytes session_id = 1;
+  uint64 target_epoch = 2;
+  bytes input_source_device_id = 3;
+  bytes active_target_device_id = 4;
+  bytes lease_id = 5;
+  uint64 last_sequence = 6;
+  uint64 last_local_input_at_unix_ms = 7;  
+  uint64 sent_at_unix_ms = 8;
+  uint64 coordinator_term = 9;
+}
+
+message SessionEnd {
+  bytes session_id = 1;
+  uint64 target_epoch = 2;
+  bytes sender_device_id = 3;
+  EndpointRole sender_role = 4;            
+  SessionEndReason reason = 5;
+  uint64 final_sequence = 6;
+  uint64 ended_at_unix_ms = 7;
+  string detail = 8;
+  uint64 coordinator_term = 9;
+}
+
+message ReleaseAll {
+  bytes release_id = 1;
+  bytes session_id = 2;
+  uint64 target_epoch = 3;
+  bytes target_device_id = 4;
+  bytes issued_by_device_id = 5;
+  ReleaseAllReason reason = 6;
+  uint64 issued_at_unix_ms = 7;
+  bool end_session = 8;                    
+  uint64 coordinator_term = 9;
+}
+
+message ReleaseAllAck {
+  bytes release_id = 1;
+  bytes session_id = 2;
+  uint64 target_epoch = 3;
+  bytes sender_device_id = 4;
+  bool applied = 5;
+  uint32 released_key_count = 6;
+  uint32 released_mouse_button_count = 7;
+  bool session_ended = 8;
+  uint64 completed_at_unix_ms = 9;
+  uint64 coordinator_term = 10;
+}
+
+message InputResyncRequest {
+  bytes session_id = 1;
+  uint64 target_epoch = 2;
+  uint64 expected_sequence = 3;            
+  uint64 received_sequence = 4;            
+  bytes input_source_device_id = 5;
+  bool released_all = 6;                   
+  uint64 detected_at_unix_ms = 7;
+  uint64 coordinator_term = 8;
+  uint64 resync_generation = 9;
+  bytes resync_id = 10;
+}
+
+message InputResyncResponse {
+  bytes session_id = 1;
+  uint64 target_epoch = 2;
+  uint64 next_sequence = 3;                
+  repeated HidKeyId pressed_keys = 4;      
+  repeated MouseButton pressed_buttons = 5;
+  uint64 lease_expire_at_unix_ms = 6;      
+  bool can_resume = 7;
+  ErrorInfo error = 8;
+  uint64 decided_at_unix_ms = 9;
+  uint64 coordinator_term = 10;
+  uint64 resync_generation = 11;
+  bytes resync_id = 12;
+}
+
+
+
+message KeyStroke {
+  uint32 usage_page = 1;   
+  uint32 usage_id = 2;     
+  uint32 modifiers = 3;    
+  bool is_repeat = 4;      
+  uint32 scan_code = 5;    
+}
+
+message KeyDown {
+  KeyStroke key = 1;
+}
+
+message KeyUp {
+  KeyStroke key = 1;
+}
+
+message MouseMove {
+  string display_id = 1;   
+  double x = 2;            
+  double y = 3;
+}
+
+message MouseButtonDown {
+  MouseButton button = 1;
+  string display_id = 2;
+  double x = 3;
+  double y = 4;
+  uint32 modifiers = 5;    
+}
+
+message MouseButtonUp {
+  MouseButton button = 1;
+  string display_id = 2;
+  double x = 3;
+  double y = 4;
+  uint32 modifiers = 5;
+}
+
+message MouseWheel {
+  sint32 delta = 1;        
+  string display_id = 2;
+  double x = 3;
+  double y = 4;
+  uint32 modifiers = 5;
+}
+
+message MouseHorizontalWheel {
+  sint32 delta = 1;        
+  string display_id = 2;
+  double x = 3;
+  double y = 4;
+  uint32 modifiers = 5;
+}
+
+message InputEvent {
+  uint64 sequence = 1;          
+  uint64 source_timestamp_us = 2;  
+  oneof event {
+    KeyDown key_down = 10;
+    KeyUp key_up = 11;
+    MouseMove mouse_move = 12;
+    MouseButtonDown mouse_button_down = 13;
+    MouseButtonUp mouse_button_up = 14;
+    MouseWheel mouse_wheel = 15;
+    MouseHorizontalWheel mouse_horizontal_wheel = 16;
+  }
+}
+
+message InputBatch {
+  bytes session_id = 1;
+  uint64 target_epoch = 2;
+  uint64 coordinator_term = 3;
+  bytes input_source_device_id = 4;
+  bytes active_target_device_id = 5;
+  bytes keyboard_source_device_id = 6;  
+  bytes mouse_source_device_id = 7;
+  bytes lease_id = 8;
+  uint64 first_sequence = 9;
+  uint64 last_sequence = 10;
+  repeated InputEvent events = 11;   
+  uint64 sent_at_unix_ms = 12;
+  BatchFlushReason flush_reason = 13;
+  uint64 resync_generation = 14;
+}
+
+message InputAck {
+  bytes session_id = 1;
+  uint64 target_epoch = 2;
+  uint64 acked_through_sequence = 3;   
+  uint64 last_sequence = 4;            
+  uint32 event_count = 5;
+  uint32 injected_count = 6;
+  uint32 dropped_count = 7;
+  uint32 pressed_count = 8;            
+  uint32 pressed_key_count = 9;
+  uint32 pressed_mouse_button_count = 10;
+  uint64 received_at_unix_ms = 11;
+  uint64 applied_at_unix_ms = 12;
+  uint64 coordinator_term = 13;
+  uint64 resync_generation = 14;
+}
+
+message InputNack {
+  bytes session_id = 1;
+  uint64 target_epoch = 2;
+  uint64 first_bad_sequence = 3;
+  uint64 expected_sequence = 4;
+  uint64 highest_received_sequence = 5;
+  ErrorInfo error = 6;                 
+  bool released_all = 7;
+  uint64 received_at_unix_ms = 8;
+  uint64 coordinator_term = 9;
+  uint64 resync_generation = 20;
+}
+
+
+
+message TextContent {
+  string utf8_text = 1;   
+}
+
+message ImageContent {
+  bytes png_data = 1;     
+  uint32 width = 2;
+  uint32 height = 3;
+  string mime_type = 4;   
+}
+
+message FileListOfferEntry {
+  uint32 entry_index = 1;  
+  string name = 2;         
+  uint64 size_bytes = 3;   
+  bool is_dir = 4;
+}
+
+message FileListOffer {
+  bytes offer_id = 1;
+  repeated FileListOfferEntry entries = 2;  
+  uint64 expires_at_unix_ms = 3;            
+  uint32 total_count = 4;
+  uint64 total_size_bytes = 5;              
+}
+
+message ClipboardUpdate {
+  bytes sync_id = 1;
+  bytes origin_device_id = 2;
+  ClipboardContentType content_type = 3;
+  bytes content_hash = 4;      
+  uint64 content_size = 5;     
+  uint64 created_at_unix_ms = 6;
+  uint32 payload_version = 7;  
+  // The image field holds the first PNG for single-image clients.
+  // Additional PNGs follow in clipboard order and share the same total size limit.
+  repeated ImageContent additional_images = 8;
+  oneof content {
+    TextContent text = 10;
+    ImageContent image = 11;
+    FileListOffer file_list = 12;
+  }
+}
+
+message ClipboardAck {
+  bytes sync_id = 1;
+  bytes receiver_device_id = 2;
+  ClipboardApplyResult applied = 3;
+  ErrorInfo error = 4;         
+  uint64 received_at_unix_ms = 5;
+  uint64 applied_at_unix_ms = 6;
+}
+
+
+
+message TransferFileEntry {
+  bytes file_id = 1;
+  string relative_path = 2;    
+  bool is_dir = 3;
+  uint64 size_bytes = 4;       
+  bytes sha256 = 5;            
+}
+
+message ByteRange {
+  uint64 start = 1;            
+  uint64 end = 2;              
+}
+
+message TransferFileProgress {
+  bytes file_id = 1;
+  string relative_path = 2;
+  TransferFileStatus status = 3;
+  repeated ByteRange completed_ranges = 4;  
+  bool temp_file_present = 5;
+  bool placed = 6;                          
+  uint64 file_size = 7;
+}
+
+message TransferOffer {
+  bytes transfer_id = 1;
+  bytes sender_device_id = 2;     
+  bytes receiver_device_id = 3;
+  bytes source_offer_id = 4;      
+  bool request_only = 5;          
+  string root_name = 6;           
+  repeated TransferFileEntry entries = 7;
+  bytes manifest_hash = 8;        
+  uint64 total_bytes = 9;
+  uint32 file_count = 10;         
+  uint32 dir_count = 11;
+  uint64 expires_at_unix_ms = 12; 
+  uint64 created_at_unix_ms = 13;
+  uint32 manifest_version = 14;   
+  bool resume_supported = 15;
+}
+
+message TransferAccept {
+  bytes transfer_id = 1;
+  bytes receiver_device_id = 2;
+  bytes sender_device_id = 3;
+  bool queued = 4;
+  uint32 queue_position = 5;      
+  bool auto_accepted = 6;         
+  bool resume_supported = 7;
+  repeated TransferFileProgress existing_progress = 8;  
+  uint32 max_inflight_chunks = 9; 
+  uint64 accepted_at_unix_ms = 10;
+}
+
+message TransferReject {
+  bytes transfer_id = 1;
+  bytes responder_device_id = 2;
+  bool user_declined = 3;
+  ErrorInfo error = 4;            
+  uint64 rejected_at_unix_ms = 5;
+}
+
+message TransferResumeQuery {
+  bytes transfer_id = 1;
+  bytes requester_device_id = 2;
+  uint64 sent_at_unix_ms = 3;
+}
+
+message TransferResumeState {
+  bytes transfer_id = 1;
+  bytes responder_device_id = 2;
+  TransferTaskStatus status = 3;
+  repeated TransferFileProgress files = 4;
+  uint32 total_files = 5;
+  uint64 total_bytes = 6;
+  uint64 completed_bytes = 7;
+  uint64 updated_at_unix_ms = 8;
+  ErrorInfo error = 9;
+  bool resume_allowed = 10;
+  bytes manifest_hash = 11;
+  uint32 completed_prefix_files = 12;
+  uint64 next_offset = 13;
+  bytes prefix_sha256 = 14;
+}
+
+message TransferChunk {
+  bytes transfer_id = 1;
+  bytes file_id = 2;
+  uint32 chunk_index = 3;       
+  uint64 offset = 4;            
+  uint32 chunk_size = 5;        
+  bytes chunk_hash = 6;         
+  bytes data = 7;               
+  bool is_final_chunk = 8;
+  uint64 sent_at_unix_ms = 9;
+}
+
+message TransferAck {
+  bytes transfer_id = 1;
+  bytes file_id = 2;
+  uint32 chunk_index = 3;
+  uint64 offset = 4;
+  uint32 chunk_size = 5;
+  TransferChunkStatus status = 6;
+  ErrorInfo error = 7;          
+  uint64 file_completed_bytes = 8;
+  uint64 received_at_unix_ms = 9;
+}
+
+message TransferPause {
+  bytes transfer_id = 1;
+  bytes initiated_by_device_id = 2;
+  TransferPauseReason reason = 3;
+  uint64 paused_at_unix_ms = 4;
+}
+
+message TransferResume {
+  bytes transfer_id = 1;
+  bytes initiated_by_device_id = 2;
+  TransferResumeTrigger trigger = 3;
+  uint64 resumed_at_unix_ms = 4;
+}
+
+message TransferCancel {
+  bytes transfer_id = 1;
+  bytes initiated_by_device_id = 2;
+  TransferCancelReason reason = 3;
+  bool keep_partial = 4;       
+  uint64 requested_at_unix_ms = 5;
+}
+
+message TransferCancelAck {
+  bytes transfer_id = 1;
+  bytes responder_device_id = 2;
+  bool accepted = 3;
+  bool temp_cleaned = 4;
+  TransferTaskStatus final_status = 5;
+  ErrorInfo error = 6;
+  uint64 completed_at_unix_ms = 7;
+}
+
+message FileComplete {
+  bytes transfer_id = 1;
+  bytes file_id = 2;
+  string relative_path = 3;
+  uint64 size_bytes = 4;
+  bytes sha256 = 5;             
+  uint32 total_chunks = 6;
+  uint64 sent_at_unix_ms = 7;
+}
+
+message FileVerified {
+  bytes transfer_id = 1;
+  bytes file_id = 2;
+  bool verified = 3;
+  bytes computed_sha256 = 4;
+  bool retry_allowed = 5;       
+  uint32 file_retry_remaining = 6;
+  ErrorInfo error = 7;          
+  uint64 verified_at_unix_ms = 8;
+}
+
+message TransferComplete {
+  bytes transfer_id = 1;
+  bytes sender_device_id = 2;
+  uint32 total_files = 3;
+  uint64 total_bytes = 4;
+  bytes manifest_hash = 5;
+  uint64 sent_at_unix_ms = 6;
+}
+
+message TransferResult {
+  bytes transfer_id = 1;
+  bytes reported_by_device_id = 2;  
+  TransferTaskStatus status = 3;    
+  uint32 total_files = 4;
+  uint32 completed_files = 5;
+  uint64 total_bytes = 6;
+  uint64 transferred_bytes = 7;
+  ErrorInfo error = 8;
+  uint64 completed_at_unix_ms = 9;
+}
+
+message TransferError {
+  bytes transfer_id = 1;
+  bytes file_id = 2;            
+  ErrorInfo error = 3;
+  bool fatal = 4;
+  uint32 retry_count = 5;
+  uint64 occurred_at_unix_ms = 6;
+}
+
+
+
+message Envelope {
+  reserved 50 to 52;
+  bytes group_id = 6;
+  uint64 group_epoch = 7;
+  bytes config_digest = 8;
+  uint64 route_generation = 9;
+  uint32 protocol_major = 1;   
+  uint32 protocol_minor = 2;   
+  MessageType message_id = 3;  
+  bytes correlation_id = 4;    
+  bytes trace_id = 5;          
+  oneof body {
+    GroupConfigPropose group_config_propose = 130;
+    GroupConfigVote group_config_vote = 131;
+    GroupConfigCommit group_config_commit = 132;
+    GroupConfigQuery group_config_query = 133;
+    GroupConfigResult group_config_result = 134;
+    LeaseProbe lease_probe = 135;
+    LeaseProof lease_proof = 136;
+    Ping ping = 10;
+    Pong pong = 11;
+    ErrorResponse error_response = 12;
+
+    DeviceHello device_hello = 20;
+    HelloAck hello_ack = 21;
+    AuthRequest auth_request = 22;
+    AuthResponse auth_response = 23;
+
+    PairRequest pair_request = 30;
+    PairResponse pair_response = 31;
+    PairConfirm pair_confirm = 32;
+    PairComplete pair_complete = 33;
+    PairCancel pair_cancel = 34;
+    TrustRevoked trust_revoked = 35;
+
+
+
+
+    StateSnapshotRequest state_snapshot_request = 53;
+    StateSnapshot state_snapshot = 54;
+    TopologyUpdateRequest topology_update_request = 55;
+    TopologyUpdateResult topology_update_result = 56;
+    DisplayReport display_report = 57;
+    NodeStatusUpdate node_status_update = 58;
+    DeviceHeartbeat device_heartbeat = 59;
+    ControlModeUpdate control_mode_update = 60;
+    SetControlModeRequest set_control_mode_request = 61;
+
+    SourceRequest source_request = 70;
+    SourceGranted source_granted = 71;
+    SourceDenied source_denied = 72;
+    SourceRelease source_release = 73;
+    TargetSwitchRequest target_switch_request = 74;
+    TargetSwitchResult target_switch_result = 75;
+    SessionGrant session_grant = 76;
+    SessionAccepted session_accepted = 77;
+    SessionRevoke session_revoke = 78;
+    SessionRevoked session_revoked = 79;
+    SessionKeepalive session_keepalive = 80;
+    SessionEnd session_end = 81;
+    ReleaseAll release_all = 82;
+    ReleaseAllAck release_all_ack = 83;
+    InputResyncRequest input_resync_request = 84;
+    InputResyncResponse input_resync_response = 85;
+
+    InputBatch input_batch = 90;
+    InputAck input_ack = 91;
+    InputNack input_nack = 92;
+
+    ClipboardUpdate clipboard_update = 100;
+    ClipboardAck clipboard_ack = 101;
+
+    TransferOffer transfer_offer = 110;
+    TransferAccept transfer_accept = 111;
+    TransferReject transfer_reject = 112;
+    TransferResumeQuery transfer_resume_query = 113;
+    TransferResumeState transfer_resume_state = 114;
+    TransferChunk transfer_chunk = 115;
+    TransferAck transfer_ack = 116;
+    TransferPause transfer_pause = 117;
+    TransferResume transfer_resume = 118;
+    TransferCancel transfer_cancel = 119;
+    TransferCancelAck transfer_cancel_ack = 120;
+    FileComplete file_complete = 121;
+    FileVerified file_verified = 122;
+    TransferComplete transfer_complete = 123;
+    TransferResult transfer_result = 124;
+    TransferError transfer_error = 125;
+  }
+}
+
+message GroupMember { bytes device_id = 1; bytes cert_fingerprint = 2; }
+message GroupConfig {
+  bytes group_id = 1;
+  uint64 epoch = 2;
+  bytes previous_digest = 3;
+  repeated GroupMember members = 4;
+  bytes coordinator_id = 5;
+  uint64 topology_revision = 6;
+  bytes topology_hash = 7;
+  bytes canonical = 8;
+}
+message GroupConfigPropose {
+  bytes request_id = 1;
+  GroupConfig config = 2;
+  bytes proposal_digest = 3;
+}
+message GroupConfigVote {
+  bytes request_id = 1;
+  bytes group_id = 2;
+  uint64 old_epoch = 3;
+  bytes proposal_digest = 4;
+  bytes signer_device_id = 5;
+  bytes signature_p1363 = 6;
+  bool approved = 7;
+  ErrorInfo error = 8;
+}
+message GroupConfigCommit {
+  bytes request_id = 1;
+  GroupConfig config = 2;
+  repeated GroupConfigVote votes = 3;
+}
+message GroupConfigQuery {
+  bytes request_id = 1;
+  bytes group_id = 2;
+  uint64 known_epoch = 3;
+}
+message GroupConfigResult {
+  bytes request_id = 1;
+  GroupConfigCommit committed = 2;
+  bytes frozen_proposal_digest = 3;
+  ErrorInfo error = 4;
+}
+message LeaseProbe {
+  bytes request_id = 1;
+  bytes challenge = 2;
+  bytes connection_id = 3;
+  bytes lease_id = 4;
+  bytes session_id = 5;
+  uint64 route_generation = 6;
+  bool target_endpoint = 7;
+}
+message LeaseProof {
+  bytes request_id = 1;
+  bytes challenge = 2;
+  bytes connection_id = 3;
+  bytes lease_id = 4;
+  bytes session_id = 5;
+  uint64 route_generation = 6;
+  uint32 ttl_ms = 7;
+  bool granted = 8;
+  ErrorInfo error = 9;
+}

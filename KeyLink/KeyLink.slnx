@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/KeyLink.Core/KeyLink.Core.csproj" />
+    <Project Path="src/KeyLink.Desktop/KeyLink.Desktop.csproj" />
+    <Project Path="src/KeyLink.Network/KeyLink.Network.csproj" />
+    <Project Path="src/KeyLink.Storage/KeyLink.Storage.csproj" />
+    <Project Path="src/KeyLink.Topology/KeyLink.Topology.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/KeyLink.TechnicalChecks/KeyLink.TechnicalChecks.csproj" />
+  </Folder>
+</Solution>
+

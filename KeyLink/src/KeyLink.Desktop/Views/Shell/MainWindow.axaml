@@ -1,0 +1,101 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:controls="using:KeyLink.Desktop.Views.Controls"
+        mc:Ignorable="d" x:Class="KeyLink.Desktop.MainWindow"
+        Title="KeyLink" Width="1400" Height="900" MinWidth="1400" MinHeight="900"
+        Icon="avares://KeyLink/Assets/KeyLink.png"
+        d:DesignWidth="1400" d:DesignHeight="900"
+        WindowStartupLocation="CenterScreen" RequestedThemeVariant="Light"
+        SystemDecorations="BorderOnly"
+        FontFamily="Microsoft YaHei UI,PingFang SC,Segoe UI"
+        Background="{DynamicResource PageBrush}">
+  <Window.Resources>
+    <StreamGeometry x:Key="MinimizeGlyph">M5.5 12H18.5</StreamGeometry>
+    <StreamGeometry x:Key="MaximizeGlyph">M7.5 5.5H16.5Q18.5 5.5 18.5 7.5V16.5Q18.5 18.5 16.5 18.5H7.5Q5.5 18.5 5.5 16.5V7.5Q5.5 5.5 7.5 5.5Z</StreamGeometry>
+    <StreamGeometry x:Key="RestoreGlyph">M9 8V6Q9 4 11 4H18Q20 4 20 6V13Q20 15 18 15H16 M6 8H14Q16 8 16 10V18Q16 20 14 20H6Q4 20 4 18V10Q4 8 6 8Z</StreamGeometry>
+  </Window.Resources>
+  <Window.Styles>
+    <StyleInclude Source="../Themes/WindowControls.axaml" />
+    <Style Selector="Button.window-control.maximize">
+      <Setter Property="Content" Value="{StaticResource MaximizeGlyph}" />
+    </Style>
+    <Style Selector="Button.window-control.maximize.restore">
+      <Setter Property="Content" Value="{StaticResource RestoreGlyph}" />
+    </Style>
+    <Style Selector="Button.action:disabled /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+      <Setter Property="Opacity" Value="0.75" />
+    </Style>
+    <Style Selector="Button.nav">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Padding" Value="10,0" />
+      <Setter Property="Height" Value="37" />
+      <Setter Property="CornerRadius" Value="9" />
+    </Style>
+    <Style Selector="Button.nav:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource SidebarCardBrush}" />
+    </Style>
+    <Style Selector="Button.nav.active:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource SidebarActiveBrush}" />
+    </Style>
+    <Style Selector="Button.display-tile:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#163029" />
+    </Style>
+  </Window.Styles>
+  <Grid RowDefinitions="48,*" ColumnDefinitions="224,*">
+    <Border x:Name="WindowHeader" Grid.ColumnSpan="2" Background="{DynamicResource HeaderBrush}" PointerPressed="TitleBarPressed">
+      <Grid ColumnDefinitions="224,*,Auto">
+        <Border BorderBrush="{DynamicResource SidebarLineBrush}" BorderThickness="0,0,1,0" Padding="14,0">
+          <StackPanel x:Name="BrandLogo" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center"
+                      AutomationProperties.Name="KeyLink 跨平台键鼠协同" IsHitTestVisible="False">
+            <controls:BrandMark Width="42" Height="36" VerticalAlignment="Center" />
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="KeyLink" FontFamily="Segoe UI,Helvetica Neue,Arial" FontSize="23"
+                         FontWeight="Bold" Foreground="#14332C" LineHeight="27" />
+              <TextBlock Text="跨平台键鼠协同" FontSize="11" FontWeight="SemiBold"
+                         Foreground="#2F6B57" LineHeight="15" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+        <ContentControl x:Name="TopBarHost" Grid.Column="1" Padding="16,0"
+                        VerticalContentAlignment="Center" HorizontalContentAlignment="Stretch" />
+        <StackPanel Grid.Column="2" Orientation="Horizontal">
+          <Button Classes="window-control" Content="{StaticResource MinimizeGlyph}"
+                  AutomationProperties.AutomationId="WindowMinimize" AutomationProperties.Name="最小化窗口"
+                  ToolTip.Tip="最小化" Click="MinimizeWindow" />
+          <Button x:Name="MaximizeButton" Classes="window-control maximize"
+                  AutomationProperties.AutomationId="WindowMaximize" AutomationProperties.Name="最大化窗口"
+                  ToolTip.Tip="最大化" Click="ToggleWindowMaximized" />
+          <Button Classes="window-control close"
+                  AutomationProperties.AutomationId="WindowClose" AutomationProperties.Name="关闭窗口"
+                  ToolTip.Tip="关闭到托盘" Click="CloseWindow" />
+        </StackPanel>
+        <Border Grid.ColumnSpan="3" Height="1" VerticalAlignment="Bottom" IsHitTestVisible="False"
+                Background="{DynamicResource SidebarLineBrush}" />
+      </Grid>
+    </Border>
+    <Border Grid.Row="1" Background="{DynamicResource SidebarBrush}"
+            BorderBrush="{DynamicResource SidebarLineBrush}" BorderThickness="0,0,1,0" Padding="12,13,12,12">
+      <Grid RowDefinitions="*,Auto" RowSpacing="10">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+          <ContentControl x:Name="NavigationHost" HorizontalContentAlignment="Stretch" />
+        </ScrollViewer>
+        <ContentControl x:Name="LocalHost" Grid.Row="1" HorizontalContentAlignment="Stretch" />
+      </Grid>
+    </Border>
+    <Grid Grid.Row="1" Grid.Column="1">
+      <ContentControl x:Name="PageHost" Margin="26,14,26,16"
+                      HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+      <Border x:Name="ToastHost" Background="{DynamicResource SurfaceBrush}"
+              BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="9"
+              Padding="14,9" Margin="26,16" MaxWidth="420"
+              HorizontalAlignment="Right" VerticalAlignment="Bottom" IsVisible="False" IsHitTestVisible="False">
+        <TextBlock x:Name="ToastText" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource InkBrush}" />
+      </Border>
+    </Grid>
+  </Grid>
+</Window>

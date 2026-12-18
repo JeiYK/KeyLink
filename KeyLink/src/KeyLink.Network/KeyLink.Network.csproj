@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../KeyLink.Core/KeyLink.Core.csproj" />
+    <PackageReference Include="BouncyCastle.Cryptography" Version="2.7.0" />
+    <PackageReference Include="Google.Protobuf" Version="3.36.2" />
+    <PackageReference Include="Grpc.Tools" Version="2.84.0" PrivateAssets="all" />
+    <Protobuf Include="../../../最终设计稿/contracts/keylink.proto" ProtoRoot="../../../最终设计稿/contracts" GrpcServices="None" />
+    <InternalsVisibleTo Include="KeyLink.TechnicalChecks" />
+  </ItemGroup>
+</Project>

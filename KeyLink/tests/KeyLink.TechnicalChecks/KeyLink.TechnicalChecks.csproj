@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/KeyLink.Desktop/KeyLink.Desktop.csproj" />
+    <ProjectReference Include="../../src/KeyLink.Network/KeyLink.Network.csproj" />
+    <ProjectReference Include="../../src/KeyLink.Storage/KeyLink.Storage.csproj" />
+    <ProjectReference Include="../../src/KeyLink.Topology/KeyLink.Topology.csproj" />
+  </ItemGroup>
+</Project>
