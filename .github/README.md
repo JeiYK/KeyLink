@@ -61,4 +61,5 @@ dotnet build KeyLink/KeyLink.slnx -c Release
 ## 联系方式
 
 - QQ：842025484
+- QQ 群：659222212
 - 邮箱：[842025484@qq.com](mailto:842025484@qq.com)
