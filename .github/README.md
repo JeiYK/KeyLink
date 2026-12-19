@@ -11,6 +11,28 @@ KeyLink 是一款**完全由 AI 开发**的局域网协同工具。用同一套�
 
 两个发布包都内含 .NET 10 运行时。[查看当前版本与发布说明](https://github.com/JeiYK/KeyLink/releases/latest)。
 
+## 界面截图
+
+以下截图来自 KeyLink 客户端，设备和剪贴板内容均为演示数据。
+
+### 控制台
+
+查看 Windows 主屏、扩展屏与 Mac 屏幕的相对位置，拖动整组屏幕来设置跨屏方向。
+
+![KeyLink 控制台与屏幕布局](screenshots/console.png)
+
+### 设备列表
+
+查看已配对设备和待配对设备，也可以在这里添加搜索网段。
+
+![KeyLink 设备列表与搜索网段](screenshots/devices.png)
+
+### 剪贴板
+
+查看文本、图片和文件清单的同步记录，点击「复制本机」即可重新使用该条内容。
+
+![KeyLink 剪贴板历史与同步设置](screenshots/clipboard.png)
+
 ## 主要功能
 
 - **键鼠跨屏**。设备配对后，沿相邻屏幕边缘移动鼠标即可切换。主屏和扩展屏按设备成组，可拖动并同步布局。
