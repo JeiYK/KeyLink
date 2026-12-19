@@ -35,3 +35,8 @@ KeyLink 是一款**完全由 AI 开发**的局域网协同工具。用同一套�
 ```powershell
 dotnet build KeyLink/KeyLink.slnx -c Release
 ```
+
+## 联系方式
+
+- QQ：842025484
+- 邮箱：[842025484@qq.com](mailto:842025484@qq.com)
